@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgeMat - Álgebra Lineal Educativa</title>
+    <!-- Modern Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Math.js for Calculations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <!-- MathJax Configuration for Inline $ -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],
+                displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']]
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Plotly for Graphs -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <!-- html2canvas for Exporting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <h1><span class="highlight">Alge</span>Mat</h1>
+            <p>Plataforma Educativa de Álgebra Lineal</p>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <nav class="tabs-nav">
+            <div class="logo-container-sidebar">
+                <img src="logo-ucc.png" alt="Logo Universidad Cooperativa de Colombia" class="logo-sidebar">
+            </div>
+            <button class="tab-btn active" data-tab="sistemas">Sistemas de Ecuaciones</button>
+            <button class="tab-btn" data-tab="matrices">Matrices</button>
+            <button class="tab-btn" data-tab="determinantes">Determinantes</button>
+            <button class="tab-btn" data-tab="vectores">Vectores</button>
+            <button class="tab-btn" data-tab="historial">Historial</button>
+        </nav>
+
+        <main class="container">
+        <!-- TAB 1: SISTEMAS DE ECUACIONES -->
+        <section id="sistemas" class="tab-content active">
+            <div class="card">
+                <h2>1. Sistemas de Ecuaciones Lineales</h2>
+                <p class="description">Resuelve sistemas por el método de Gauss-Jordan y visualiza la solución gráfica.</p>
+                <div class="edu-tip">
+                    <strong>💡 Consejo:</strong> Si en el procedimiento final obtienes una fila del estilo <code>[0 0 | c]</code> (donde c no es cero), significa que las rectas son paralelas y el sistema <strong>no tiene solución</strong>.
+                </div>
+                
+                <div class="control-group-inline mb-15">
+                    <div style="flex: 1;">
+                        <label for="sys-size">Tamaño del sistema:</label>
+                        <select id="sys-size" class="input-select">
+                            <option value="2">2 Ecuaciones (2x2)</option>
+                            <option value="3">3 Ecuaciones (3x3)</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="sys-example">Modo Práctica:</label>
+                        <select id="sys-example" class="input-select">
+                            <option value="">-- Cargar un Ejemplo --</option>
+                            <option value="sys_unique">Solución Única 2x2</option>
+                            <option value="sys_parallel">Sin Solución 2x2 (Paralelas)</option>
+                            <option value="sys_infinite">Infinitas 2x2 (Mismas)</option>
+                            <option value="sys_3x3_unique">Solución Única 3x3</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="matrix-container">
+                    <div id="sys-inputs" class="matrix-grid"></div>
+                </div>
+
+                <button id="btn-solve-sys" class="btn-primary">Resolver y Mostrar Pasos</button>
+            </div>
+
+            <div id="sys-results" class="results-panel hidden">
+                <div class="results-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>Solución y Procedimiento</h3>
+                    <button class="btn-secondary btn-export" onclick="exportProcedure('sys-results', 'Sistemas_Ecuaciones')">🖨️ Exportar</button>
+                </div>
+                <div class="results-summary-strip"><span class="results-chip">Entrada</span><span class="results-chip">Proceso</span><span class="results-chip">Resultado</span><span class="results-chip">Verificación</span></div>
+                <div id="sys-steps" class="steps-container"></div>
+                <div id="sys-graph" class="graph-container"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: OPERACIONES CON MATRICES -->
+        <section id="matrices" class="tab-content">
+            <div class="card">
+                <h2>2. Operaciones con Matrices</h2>
+                <p class="description">Suma, resta, multiplicación, transposición y cálculo de inversa de matrices.</p>
+                <div class="edu-tip">
+                    <strong>💡 Consejo:</strong> Para poder multiplicar dos matrices (A × B), el número de <strong>columnas de A</strong> debe ser estrictamente igual al número de <strong>filas de B</strong>.
+                </div>
+                
+                <div class="control-group-inline mb-15">
+                    <label for="mat-example">Modo Práctica:</label>
+                    <select id="mat-example" class="input-select" style="max-width:300px;">
+                        <option value="">-- Cargar un Ejemplo --</option>
+                        <option value="mat_singular">Matriz Singular 2x2 (Sin Inversa)</option>
+                        <option value="mat_identity">Matriz Identidad 3x3</option>
+                        <option value="mat_3x3_inv">Matriz Invertible 3x3</option>
+                    </select>
+                    <div id="mat-op-context" class="form-helper" aria-live="polite">Operación binaria: debes completar la matriz A y la matriz B.</div>
+                </div>
+
+                <div class="matrix-setup">
+                    <div class="setup-group">
+                        <h3>Matriz A</h3>
+                        <div class="control-group-inline">
+                            <input type="number" id="matA-rows" value="2" min="1" max="5" class="input-number-small"> x
+                            <input type="number" id="matA-cols" value="2" min="1" max="5" class="input-number-small">
+                            <button id="btn-update-matA" class="btn-secondary">Generar</button>
+                        </div>
+                        <div id="matA-inputs" class="matrix-grid dynamic-matrix"></div>
+                    </div>
+
+                    <div class="setup-group" id="group-matB">
+                        <h3>Matriz B</h3>
+                        <div class="control-group-inline">
+                            <input type="number" id="matB-rows" value="2" min="1" max="5" class="input-number-small"> x
+                            <input type="number" id="matB-cols" value="2" min="1" max="5" class="input-number-small">
+                            <button id="btn-update-matB" class="btn-secondary">Generar</button>
+                        </div>
+                        <div id="matB-inputs" class="matrix-grid dynamic-matrix"></div>
+                    </div>
+
+                    <div class="setup-group" id="group-scalar" style="display: none;">
+                        <h3>Escalar k</h3>
+                        <div class="control-group-inline" style="padding: 10px 0;">
+                            <input type="number" id="mat-scalar-val" value="2" step="any" class="input-number-small" style="width: 100px; font-size: 1.2rem; text-align: center;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group mt-20">
+                    <label for="mat-op">Operación:</label>
+                    <select id="mat-op" class="input-select">
+                        <option value="add">A + B (Suma)</option>
+                        <option value="sub">A - B (Resta)</option>
+                        <option value="mult">A × B (Multiplicación)</option>
+                        <option value="scalar">k × A (Producto por un Escalar)</option>
+                        <option value="transA">A^T (Transpuesta de A)</option>
+                        <option value="invA">A⁻¹ (Por Cofactores)</option>
+                        <option value="invA_gauss">A⁻¹ (Gauss-Jordan [A|I])</option>
+                    </select>
+                </div>
+
+                <button id="btn-calc-mat" class="btn-primary">Calcular Operación</button>
+            </div>
+
+            <div id="mat-results" class="results-panel hidden">
+                <div class="results-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>Procedimiento y Resultado</h3>
+                    <button class="btn-secondary btn-export" onclick="exportProcedure('mat-results', 'Matrices')">🖨️ Exportar</button>
+                </div>
+                <div class="results-summary-strip"><span class="results-chip">Entrada</span><span class="results-chip">Proceso</span><span class="results-chip">Resultado</span><span class="results-chip">Verificación</span></div>
+                <div id="mat-steps" class="steps-container"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: DETERMINANTES -->
+        <section id="determinantes" class="tab-content">
+            <div class="card">
+                <h2>3. Determinantes</h2>
+                <p class="description">Calculo de determinantes con metodo guiado segun el orden: formula directa (2x2), regla de Sarrus (3x3) y expansion por cofactores (4x4).</p>
+                <div class="edu-tip">
+                    <strong>💡 Consejo:</strong> El determinante nos habla sobre el comportamiento geométrico de la matriz. Si <strong>det(A) = 0</strong>, significa que el espacio colapsa y, por lo tanto, esa matriz no tiene Inversa (es singular).
+                </div>
+                
+                <div class="control-group">
+                    <label for="det-size">Tamaño de la matriz cuadrada:</label>
+                    <select id="det-size" class="input-select">
+                        <option value="2">2x2</option>
+                        <option value="3">3x3</option>
+                        <option value="4">4x4</option>
+                    </select>
+                </div>
+
+                <div class="matrix-container">
+                    <div id="det-inputs" class="matrix-grid dynamic-matrix"></div>
+                </div>
+
+                <button id="btn-calc-det" class="btn-primary">Calcular Determinante</button>
+            </div>
+
+            <div id="det-results" class="results-panel hidden">
+                <div class="results-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>Procedimiento y Resultado</h3>
+                    <button class="btn-secondary btn-export" onclick="exportProcedure('det-results', 'Determinantes')">🖨️ Exportar</button>
+                </div>
+                <div class="results-summary-strip"><span class="results-chip">Entrada</span><span class="results-chip">Proceso</span><span class="results-chip">Resultado</span><span class="results-chip">Verificación</span></div>
+                <div id="det-steps" class="steps-container"></div>
+            </div>
+        </section>
+
+        <!-- TAB 4: VECTORES -->
+        <section id="vectores" class="tab-content">
+            <div class="card">
+                <h2>4. Operaciones con Vectores</h2>
+                <p class="description">Suma, producto punto, magnitudes y ángulos entre vectores geométricos.</p>
+                <div class="edu-tip">
+                    <strong>💡 Consejo:</strong> El **Producto Punto** (u · v) es un test rápido de perpendicularidad. Si el producto te da exactamente cero (0), significa que los dos vectores forman un **ángulo de 90°** (son ortogonales).
+                </div>
+                
+                <div class="control-group">
+                    <label for="vec-dim">Dimensión:</label>
+                    <select id="vec-dim" class="input-select">
+                        <option value="2">2D (x, y)</option>
+                        <option value="3">3D (x, y, z)</option>
+                    </select>
+                </div>
+
+                <div class="vectors-setup">
+                    <div class="setup-group">
+                        <h3>Vector u</h3>
+                        <div id="vecA-inputs" class="vector-grid"></div>
+                    </div>
+                    <div class="setup-group" id="group-vecB">
+                        <h3>Vector v</h3>
+                        <div id="vecB-inputs" class="vector-grid"></div>
+                    </div>
+                </div>
+
+                <div class="control-group mt-20">
+                    <label for="vec-op">Operación:</label>
+                    <select id="vec-op" class="input-select">
+                        <option value="add">u + v (Suma)</option>
+                        <option value="sub">u - v (Resta)</option>
+                        <option value="dot">u · v (Producto Punto)</option>
+                        <option value="mag_u">||u|| (Magnitud de u)</option>
+                        <option value="angle">Ángulo entre u y v</option>
+                        <option value="cross">u × v (Producto Cruz)</option>
+                        <option value="proj">Proyección de u sobre v</option>
+                    </select>
+                </div>
+
+                <button id="btn-calc-vec" class="btn-primary">Calcular, Explicar y Graficar</button>
+            </div>
+
+            <div id="vec-results" class="results-panel hidden">
+                <div class="results-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>Procedimiento y Resultado</h3>
+                    <button class="btn-secondary btn-export" onclick="exportProcedure('vec-results', 'Vectores')">🖨️ Exportar</button>
+                </div>
+                <div class="results-summary-strip"><span class="results-chip">Entrada</span><span class="results-chip">Proceso</span><span class="results-chip">Resultado</span><span class="results-chip">Verificación</span></div>
+                <div id="vec-steps" class="steps-container"></div>
+                <div id="vec-graph" class="graph-container"></div>
+            </div>
+        </section>
+
+        <section id="historial" class="tab-content">
+            <div class="card">
+                <h2>5. Historial de Procedimientos</h2>
+                <p class="description">Consulta ejercicios resueltos, revisa el detalle y reutiliza sus datos sin volver a escribir todo.</p>
+                <div class="edu-tip">
+                    <strong>💡 Consejo:</strong> Usa el historial para comparar procedimientos, retomar ejercicios anteriores y practicar variaciones a partir de ejemplos ya resueltos.
+                </div>
+                <div class="history-toolbar">
+                    <button id="btn-refresh-history" class="btn-secondary">Actualizar Historial</button>
+                    <button id="btn-clear-history" class="btn-secondary">Limpiar Historial</button>
+                </div>
+                <div class="history-layout">
+                    <div id="history-list" class="history-list"></div>
+                    <div id="history-detail" class="history-detail">
+                        <div class="history-empty-state">
+                            Selecciona una entrada del historial para ver el procedimiento completo.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </main>
+    </div>
+
+    <footer>
+        <p><strong>AlgeMat</strong> - Herramienta Educativa de Álgebra Lineal 🚀<br>Universidad Cooperativa de Colombia</p>
+    </footer>
+
+    <!-- Bolita de Chat (Asistente Conceptual) -->
+    <div class="chat-bubble-container">
+        <div id="mini-chat" class="mini-chat-window">
+            <div class="mini-chat-header">
+                <span>Tutor conceptual AlgeMat</span>
+                <button style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem;" onclick="toggleChat()">✕</button>
+            </div>
+            <div id="chat-body" class="mini-chat-body" aria-live="polite">
+                <!-- Content will be injected by assistant.js -->
+            </div>
+            <div class="mini-chat-footer">
+                Pulsa ESC para cerrar
+            </div>
+        </div>
+        <button class="chat-assistant-btn" onclick="toggleChat()" title="Tutor conceptual de Álgebra Lineal">
+            <img src="assistant-icon.png" alt="Chat Assistant">
+            <div class="online-indicator"></div>
+        </button>
+    </div>
+
+    <script src="app.js?v=1"></script>
+    <script src="assistant.js"></script>
+</body>
+</html>
